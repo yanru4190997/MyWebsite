@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOTD Studio ♡ Virtual Closet</title>
+
+<style>
+:root {
+  --pink:#e9a0ba;
+  --light:#fff2f6;
+  --dark:#604b55;
+  --border:#f0dce4;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:#fff8fa;
+  color:var(--dark);
+  font-family:"Microsoft JhengHei",sans-serif;
+}
+header {
+  background:white;
+  padding:17px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo {
+  font:27px Georgia;
+  color:#c17d99;
+}
+nav {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+button {
+  border:0;
+  padding:11px 16px;
+  border-radius:20px;
+  background:#f9e6ed;
+  color:var(--dark);
+  cursor:pointer;
+}
+button:hover {filter:brightness(.96)}
+button.active,.primary {
+  background:var(--pink);
+  color:white;
+}
+main {
+  max-width:1200px;
+  margin:30px auto;
+  padding:0 20px;
+}
+.page {display:none}
+.page.active {display:block}
+h1 {font:italic 46px Georgia}
+h2 {font:italic 30px Georgia}
+p {color:#927d86;line-height:1.7}
+.card,.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:20px;
+}
+.hero {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+  align-items:center;
+  padding:35px;
+  background:white;
+  border-radius:25px;
+}
+.hero-art {
+  min-height:280px;
+  border-radius:22px;
+  background:#fce7ef;
+  display:grid;
+  place-items:center;
+  font:italic 36px Georgia;
+  color:#bd7994;
+}
+.section {margin:30px 0}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.editor {
+  display:grid;
+  grid-template-columns:180px 1fr;
+  gap:18px;
+}
+.sidebar button {
+  width:100%;
+  display:block;
+  margin:7px 0;
+  text-align:left;
+}
+.editor-content {
+  display:grid;
+  grid-template-columns:minmax(280px,1fr) 1fr;
+  gap:18px;
+}
+.stage {
+  background:linear-gradient(#fff5f8,#f4dce6);
+  border-radius:22px;
+  padding:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.stage svg {
+  width:100%;
+  max-height:650px;
+}
+
+/* 服裝展示區：每件單品獨立卡片，不再放大成整個畫面 */
+.outfit-board {
+  width:100%;
+  min-height:360px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-content:start;
+}
+.outfit-piece {
+  min-width:0;
+  min-height:170px;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:rgba(255,255,255,.82);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.outfit-piece .piece-art {
+  width:100%;
+  height:135px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.outfit-piece .piece-art svg,
+.outfit-piece .piece-art img {
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:contain;
+}
+.outfit-piece p {
+  margin:6px 0 0;
+  font-size:13px;
+  line-height:1.5;
+  text-align:center;
+  color:#806875;
+}
+.outfit-empty {
+  grid-column:1/-1;
+  align-self:center;
+  text-align:center;
+  padding:35px 12px;
+  color:#a58c97;
+}
+.item-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  max-height:530px;
+  overflow-y:auto;
+}
+.item {
+  border:1px solid var(--border);
+  background:#fff9fb;
+  border-radius:14px;
+  padding:8px;
+  text-align:center;
+}
+.item.selected {
+  outline:2px solid var(--pink);
+  background:#fff0f5;
+}
+.item img {
+  width:100%;
+  height:145px;
+  object-fit:contain;
+}
+.item p {
+  font-size:13px;
+  margin:5px;
+}
+input,select {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin:8px 0 15px;
+  background:#fffafd;
+  color:var(--dark);
+}
+label {font-size:14px}
+.upload-box {
+  padding:20px;
+  border:2px dashed #e8a9c0;
+  background:#fff6fa;
+  border-radius:18px;
+  text-align:center;
+}
+.wardrobe-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:12px;
+}
+.wardrobe-card img {
+  width:100%;
+  height:160px;
+  object-fit:contain;
+  background:#fff5f8;
+  border-radius:12px;
+}
+.moods {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0 20px;
+}
+.moods button.selected {
+  background:var(--pink);
+  color:white;
+}
+.result {
+  background:#fff0f5;
+  padding:20px;
+  margin-top:20px;
+  border-radius:18px;
+}
+footer {
+  text-align:center;
+  padding:30px;
+  color:#a58c97;
+}
+@media(max-width:800px) {
+  header {position:relative}
+  .hero,.editor,.editor-content {grid-template-columns:1fr}
+  .grid {grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px) {
+  .grid {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">OOTD Studio ♡</div>
+  <nav>
+    <button class="active" onclick="page('home',this)">首頁</button>
+    <button onclick="page('design',this)">穿搭設計室</button>
+    <button onclick="page('recommend',this)">穿搭推薦</button>
+    <button onclick="page('closet',this)">我的衣櫃</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- 首頁 -->
+<section id="home" class="page active">
+  <div class="hero">
+    <div>
+      <p>YOUR PERSONAL FASHION CLOSET</p>
+      <h1>Today,<br>What to Wear?</h1>
+      <p>打造自己的數位衣櫃，<br>
+      每天搭配不同風格的服裝。</p>
+      <button class="primary" onclick="page('design')">
+        開始換裝 →
+      </button>
+    </div>
+    <div class="hero-art">
+      OOTD<br>♡ YOUR STYLE ♡
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Fashion Inspiration ✧</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>韓系日常</h3>
+        <p>簡約、清新、自然。</p>
+        <button onclick="page('recommend')">探索</button>
+      </div>
+      <div class="card">
+        <h3>甜美風格</h3>
+        <p>裙裝、針織、柔和色系。</p>
+        <button onclick="page('recommend')">探索</button>
+      </div>
+      <div class="card">
+        <h3>休閒街頭</h3>
+        <p>牛仔褲、帽T、球鞋。</p>
+        <button onclick="page('recommend')">探索</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 換裝設計室 -->
+<section id="design" class="page">
+
+  <div class="section">
+    <h2>Virtual Dressing Room ♡</h2>
+    <p>選擇衣服，將單品加入你的穿搭展示。</p>
+    <button onclick="randomOutfit()">🎲 隨機搭配</button>
+    <button class="primary" onclick="saveOutfit()">♡ 收藏造型</button>
+    <button onclick="downloadOutfit()">下載效果圖</button>
+  </div>
+
+  <div class="editor">
+
+    <aside class="panel sidebar">
+      <h3>服裝分類</h3>
+      <div id="categories"></div>
+    </aside>
+
+    <div class="panel editor-content">
+
+      <div>
+        <h3>My Outfit ♡</h3>
+        <div class="stage">
+          <div id="outfit-preview" class="outfit-board" aria-label="已選擇的服裝"></div>
+        </div>
+        <p>選擇服裝後，單品會直接展示在這裡。</p>
+      </div>
+
+      <div>
+        <h3 id="category-title">選擇上衣</h3>
+        <div id="items" class="item-grid"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 推薦 -->
+<section id="recommend" class="page">
+  <h2>Find Your Outfit ♡</h2>
+  <p>依照今天的心情，生成穿搭靈感。</p>
+
+  <div class="panel">
+    <label>今天的心情</label>
+    <div id="moods" class="moods"></div>
+
+    <label>場合</label>
+    <select id="occasion">
+      <option>上課</option>
+      <option>上班</option>
+      <option>約會</option>
+      <option>逛街</option>
+      <option>旅行</option>
+      <option>看電影</option>
+      <option>演唱會</option>
+      <option>聚餐</option>
+      <option>運動</option>
+      <option>居家</option>
+    </select>
+
+    <label>天氣</label>
+    <select id="weather">
+      <option>涼爽</option>
+      <option>炎熱</option>
+      <option>寒冷</option>
+      <option>下雨</option>
+    </select>
+
+    <label>喜歡的風格</label>
+    <select id="style">
+      <option>韓系</option>
+      <option>日系</option>
+      <option>甜美</option>
+      <option>簡約</option>
+      <option>街頭</option>
+      <option>復古</option>
+      <option>休閒</option>
+      <option>知性</option>
+      <option>運動</option>
+    </select>
+
+    <button class="primary" onclick="recommend()">
+      生成今日穿搭 ✧
+    </button>
+  </div>
+
+  <div id="recommend-result"></div>
+</section>
+
+<!-- 我的衣櫃 -->
+<section id="closet" class="page">
+  <h2>My Closet ♡</h2>
+  <p>上傳自己的衣服，建立專屬數位衣櫃。</p>
+
+  <div class="panel">
+    <h3>新增衣服</h3>
+
+    <label>衣服名稱</label>
+    <input id="new-name" placeholder="例如：白色針織上衣">
+
+    <label>服裝分類</label>
+    <select id="new-category">
+      <option value="top">上衣</option>
+      <option value="outer">外套</option>
+      <option value="bottom">下身</option>
+      <option value="shoes">鞋子</option>
+      <option value="bag">包包</option>
+      <option value="accessory">配件</option>
+    </select>
+
+    <div class="upload-box">
+      <p>上傳自己的服裝照片 ♡</p>
+      <input type="file" id="upload" accept="image/*">
+      <img id="upload-preview"
+           style="display:none;width:150px;height:150px;object-fit:contain">
+    </div>
+
+    <button class="primary" onclick="addClothing()">
+      ＋ 新增至衣櫃
+    </button>
+  </div>
+
+  <div class="section">
+    <h3>我的服裝收藏</h3>
+    <div class="grid" id="closet-items"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>OOTD Studio ♡ Create Your Own Style</footer>
+
+<script>
+
+/* -----------------------------
+   1. 服裝資料
+----------------------------- */
+
+const categories = {
+ top:"上衣",
+ outer:"外套",
+ bottom:"下身",
+ shoes:"鞋子",
+ bag:"包包",
+ accessory:"配件"
+};
+
+const palette = {
+ white:"#f6f0e9",
+ black:"#33313a",
+ pink:"#e6a1b9",
+ gray:"#a8a8ad",
+ blue:"#7899bd",
+ brown:"#987258",
+ cream:"#e9ddc8",
+ green:"#8da992",
+ red:"#bd6570",
+ purple:"#aa94bf",
+ yellow:"#e7c66d"
+};
+
+const stock = {
+ top:[
+ ["白色素T","white","tshirt"],
+ ["黑色短T","black","tshirt"],
+ ["條紋上衣","blue","tshirt"],
+ ["白色襯衫","white","shirt"],
+ ["粉色針織衫","pink","sweater"],
+ ["灰色帽T","gray","hoodie"],
+ ["米色毛衣","cream","sweater"],
+ ["短版背心","black","vest"],
+ ["牛仔襯衫","blue","shirt"],
+ ["格紋襯衫","brown","shirt"],
+ ["長袖素T","white","tshirt"],
+ ["大學T","gray","hoodie"],
+ ["蕾絲上衣","white","shirt"],
+ ["高領上衣","black","sweater"]
+ ],
+ outer:[
+ ["牛仔外套","blue","jacket"],
+ ["黑色皮衣","black","jacket"],
+ ["棒球外套","green","jacket"],
+ ["米色風衣","cream","coat"],
+ ["針織外套","pink","cardigan"],
+ ["西裝外套","gray","jacket"],
+ ["羽絨外套","white","coat"],
+ ["毛絨外套","cream","coat"],
+ ["短版外套","brown","jacket"]
+ ],
+ bottom:[
+ ["藍色牛仔褲","blue","pants"],
+ ["黑色直筒褲","black","pants"],
+ ["灰色寬褲","gray","pants"],
+ ["白色長褲","cream","pants"],
+ ["黑色百褶裙","black","skirt"],
+ ["牛仔短裙","blue","skirt"],
+ ["白色長裙","white","longskirt"],
+ ["卡其短褲","brown","shorts"],
+ ["運動棉褲","gray","pants"],
+ ["格紋裙","brown","skirt"],
+ ["西裝褲","black","pants"],
+ ["牛仔寬褲","blue","pants"]
+ ],
+ shoes:[
+ ["白色球鞋","white","sneaker"],
+ ["黑色帆布鞋","black","sneaker"],
+ ["瑪莉珍鞋","black","maryjane"],
+ ["厚底靴","brown","boot"],
+ ["樂福鞋","black","loafer"],
+ ["灰色休閒鞋","gray","sneaker"],
+ ["藍色運動鞋","blue","sneaker"]
+ ],
+ bag:[
+ ["黑色肩背包","black","shoulder"],
+ ["帆布托特包","cream","tote"],
+ ["棕色斜背包","brown","crossbody"],
+ ["白色小包","white","shoulder"],
+ ["粉色手提包","pink","tote"],
+ ["後背包","blue","backpack"]
+ ],
+ accessory:[
+ ["蝴蝶結髮飾","pink","bow"],
+ ["珍珠耳環","white","earrings"],
+ ["棒球帽","black","cap"],
+ ["毛帽","cream","beanie"],
+ ["圍巾","brown","scarf"],
+ ["墨鏡","black","glasses"],
+ ["髮箍","pink","headband"],
+ ["項鍊","yellow","necklace"]
+ ]
+};
+
+let selected = {};
+let selectedCategory = "top";
+let customClothes = [];
+let mood = "開心";
+let uploadData = "";
+
+/* -----------------------------
+   2. SVG服裝繪製
+----------------------------- */
+
+function drawClothing(item) {
+  const c = palette[item.color] || "#e8a5bd";
+  const line = "#806d76";
+  const outline = `stroke="${line}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+  const topShape = (kind="tee") => {
+    // A single connected silhouette prevents sleeves from looking detached.
+    const shape = kind==="vest"
+      ? `M78 47 Q120 35 162 47 L177 77 L158 91 L153 78
+         L158 202 Q120 211 82 202 L87 78 L82 91 L63 77Z`
+      : `M78 48 Q120 35 162 48 L184 60 L216 116
+         L190 134 L165 99 L164 202 Q120 213 76 202
+         L75 99 L50 134 L24 116 L56 60Z`;
+    return `<path d="${shape}" fill="${c}" ${outline}/>`;
+  };
+
+  if (["tshirt","shirt","sweater","hoodie","vest"].includes(item.type)) {
+    let art = topShape(item.type==="vest" ? "vest" : "tee");
+    if (item.type==="shirt") {
+      art += `<path d="M91 48 L120 82 L149 48 L137 101 L120 86 L103 101Z"
+        fill="#fffaf7" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M120 86 L120 205" stroke="#fffaf7" stroke-width="2"/>
+        <circle cx="120" cy="119" r="2" fill="${line}"/><circle cx="120" cy="151" r="2" fill="${line}"/>`;
+    } else {
+      art += `<path d="M99 49 Q120 75 141 49" fill="none" stroke="#fffaf7" stroke-width="3.5" stroke-linecap="round"/>`;
+    }
+    if (item.type==="hoodie") {
+      art += `<path d="M91 49 Q93 17 120 20 Q147 17 149 49 Q140 76 120 78 Q100 76 91 49Z"
+        fill="${c}" ${outline}/>
+        <path d="M110 104 L110 132 M130 104 L130 132" stroke="#fffaf7" stroke-width="2.5"/>
+        <path d="M91 178 Q120 187 149 178" fill="none" stroke="${line}" stroke-width="1.5" opacity=".5"/>`;
+    }
+    if (item.type==="sweater") {
+      art += `<path d="M77 183 Q120 194 163 183" fill="none" stroke="#fffaf7" stroke-width="2.5" opacity=".75"/>
+        <path d="M54 116 L75 130 M186 116 L165 130" stroke="#fffaf7" stroke-width="2" opacity=".65"/>`;
+    }
+    return art;
+  }
+
+  if (["jacket","coat","cardigan"].includes(item.type)) {
+    return `<path d="M78 48 Q96 39 108 48 L120 69 L132 48 Q144 39 162 48
+      L190 63 L216 128 L187 145 L165 101 L169 211 L71 211 L75 101
+      L53 145 L24 128 L50 63Z" fill="${c}" ${outline}/>
+      <path d="M108 48 L120 84 L132 48 M120 84 L120 211" fill="none" stroke="#fffaf7" stroke-width="3"/>
+      <path d="M108 48 L91 91 L120 84 L149 91 L132 48" fill="none" stroke="${line}" stroke-width="1.5"/>`;
+  }
+
+  if (item.type==="pants" || item.type==="shorts") {
+    const isShort=item.type==="shorts";
+    const bottom=isShort?150:215;
+    return `<path d="M67 43 L173 43 L168 ${bottom} L130 ${bottom}
+      L120 99 L110 ${bottom} L72 ${bottom}Z" fill="${c}" ${outline}/>
+      <path d="M67 61 L173 61 M120 48 L120 96" stroke="#fffaf7" stroke-width="2.5" fill="none"/>`;
+  }
+
+  if (["skirt","longskirt"].includes(item.type)) {
+    const bottom=item.type==="skirt"?174:218;
+    return `<path d="M78 43 L162 43 L199 ${bottom} L41 ${bottom}Z" fill="${c}" ${outline}/>
+      <path d="M95 54 L78 ${bottom-5} M120 54 L120 ${bottom-5} M145 54 L162 ${bottom-5}"
+      stroke="#fffaf7" stroke-width="2.5" opacity=".65" fill="none"/>`;
+  }
+
+  if (["sneaker","boot","loafer","maryjane"].includes(item.type)) {
+    if (item.type==="boot") return `<path d="M76 28 L119 28 L119 151 L143 178 Q160 196 139 207 L39 207 Q24 198 44 178 L76 151Z" fill="${c}" ${outline}/><path d="M76 55 L119 55 M76 76 L119 76" stroke="#fffaf7" stroke-width="2.5"/>`;
+    return `<path d="M36 106 Q70 119 104 133 L133 166 Q164 175 190 178 Q208 183 207 198 Q205 211 183 211 L39 211 Q22 205 29 187Z" fill="${c}" ${outline}/>
+      <path d="M35 190 Q105 202 204 190" stroke="#fffaf7" stroke-width="4" fill="none"/>
+      ${item.type==="maryjane" ? `<path d="M76 134 L120 154" stroke="${line}" stroke-width="5"/>` : ""}`;
+  }
+
+  if (["shoulder","tote","crossbody","backpack"].includes(item.type)) {
+    if (item.type==="backpack") return `<path d="M66 76 Q66 35 120 35 Q174 35 174 76 L187 198 Q120 218 53 198Z" fill="${c}" ${outline}/><path d="M80 76 Q120 55 160 76 L166 146 L74 146Z" fill="none" stroke="#fffaf7" stroke-width="2.5"/>`;
+    return `<path d="M66 91 Q66 31 120 31 Q174 31 174 91" fill="none" stroke="${c}" stroke-width="11"/>
+      <rect x="36" y="83" width="168" height="125" rx="20" fill="${c}" ${outline}/>
+      <path d="M57 108 L183 108" stroke="#fffaf7" stroke-width="2.5" opacity=".7"/>`;
+  }
+
+  if (item.type==="bow") return `<path d="M119 118 Q38 42 38 112 Q38 169 119 130 Q201 169 202 112 Q202 42 119 118Z" fill="${c}" ${outline}/><circle cx="120" cy="124" r="14" fill="#fffaf7" ${outline}/>`;
+  if (item.type==="earrings") return `<circle cx="77" cy="70" r="15" fill="none" stroke="${c}" stroke-width="7"/><circle cx="163" cy="70" r="15" fill="none" stroke="${c}" stroke-width="7"/><path d="M77 87 L77 137 M163 87 L163 137" stroke="${c}" stroke-width="5"/><circle cx="77" cy="145" r="9" fill="${c}"/><circle cx="163" cy="145" r="9" fill="${c}"/>`;
+  if (["cap","beanie"].includes(item.type)) return `<path d="M37 128 Q43 44 120 39 Q197 44 203 128Z" fill="${c}" ${outline}/><path d="M27 128 Q120 112 213 128 L213 145 Q120 158 27 145Z" fill="${c}" ${outline}/>`;
+  if (item.type==="glasses") return `<rect x="31" y="76" width="78" height="58" rx="18" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="6"/><rect x="131" y="76" width="78" height="58" rx="18" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="6"/><path d="M109 98 Q120 88 131 98" stroke="${c}" stroke-width="6" fill="none"/>`;
+  if (item.type==="headband") return `<path d="M40 177 Q43 30 120 30 Q197 30 200 177" fill="none" stroke="${c}" stroke-width="13"/>`;
+  if (item.type==="scarf") return `<path d="M75 43 L165 43 L153 105 L178 211 L132 221 L112 122 L70 210 L31 190 L91 91Z" fill="${c}" ${outline}/><path d="M80 66 L154 66" stroke="#fffaf7" stroke-width="3"/>`;
+  if (item.type==="necklace") return `<path d="M55 45 Q120 177 185 45" fill="none" stroke="${c}" stroke-width="6"/><path d="M120 145 L120 174" stroke="${c}" stroke-width="4"/><path d="M120 170 L136 190 L120 210 L104 190Z" fill="${c}" ${outline}/>`;
+  return `<circle cx="120" cy="120" r="55" fill="${c}" ${outline}/>`;
+}
+
+/* -----------------------------
+   3. 模特兒換裝
+----------------------------- */
+
+const layerMap = {
+ bottom:"bottom-layer",
+ top:"top-layer",
+ outer:"outer-layer",
+ shoes:"shoes-layer",
+ bag:"bag-layer",
+ accessory:"accessory-layer"
+};
+
+function allItems(cat) {
+ let builtIn = stock[cat].map((data,i)=>({
+   id:"stock-"+cat+"-"+i,
+   name:data[0],
+   color:data[1],
+   type:data[2],
+   category:cat
+ }));
+
+ return builtIn.concat(
+   customClothes.filter(x=>x.category===cat)
+ );
+}
+
+function renderModel() {
+ const preview = document.getElementById("outfit-preview");
+ const order = ["top","outer","bottom","shoes","bag","accessory"];
+ const chosen = order
+   .map(cat => ({cat, item:allItems(cat).find(x=>x.id===selected[cat])}))
+   .filter(entry => entry.item);
+
+ if (!chosen.length) {
+   preview.innerHTML = `<div class="outfit-empty">♡<br>先從右側挑選喜歡的衣服吧！</div>`;
+   return;
+ }
+
+ preview.innerHTML = chosen.map(({cat,item}) => {
+   const art = item.image
+     ? `<img src="${item.image}" alt="${item.name}">`
+     : `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">${drawClothing(item)}</svg>`;
+   return `<div class="outfit-piece">
+     <div class="piece-art">${art}</div>
+     <p>${categories[cat]}｜${item.name}</p>
+   </div>`;
+ }).join("");
+}
+
+/* -----------------------------
+   4. 服裝選擇
+----------------------------- */
+
+function renderCategories() {
+ document.getElementById("categories").innerHTML=
+ Object.entries(categories).map(([key,name])=>
+ `<button class="${selectedCategory===key?'active':''}"
+ onclick="chooseCategory('${key}')">${name}</button>`
+ ).join("");
+}
+
+function chooseCategory(cat) {
+ selectedCategory=cat;
+ renderCategories();
+ renderItems();
+}
+
+function renderItems() {
+ document.getElementById("category-title").textContent=
+ "選擇"+categories[selectedCategory];
+
+ let list=allItems(selectedCategory);
+
+ document.getElementById("items").innerHTML=
+ list.map(item=>{
+   let picture=item.image ||
+     "data:image/svg+xml;charset=utf-8,"+
+     encodeURIComponent(
+       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+       ${drawClothing(item)}
+       </svg>`
+     );
+
+   return `
+   <div class="item ${selected[selectedCategory]===item.id?'selected':''}"
+        onclick="wear('${item.id}')">
+     <img src="${picture}">
+     <p>${item.name}</p>
+   </div>`;
+ }).join("");
+}
+
+function wear(id) {
+ selected[selectedCategory]=id;
+ renderItems();
+ renderModel();
+}
+
+function randomOutfit() {
+ Object.keys(categories).forEach(cat=>{
+   let list=allItems(cat);
+   selected[cat]=list[Math.floor(Math.random()*list.length)].id;
+ });
+ renderItems();
+ renderModel();
+}
+
+/* -----------------------------
+   5. 心情推薦
+----------------------------- */
+
+const moodList=[
+ "開心","難過","疲憊","放鬆","有精神",
+ "懶洋洋","想打扮","想低調","想有氣勢",
+ "浪漫","甜美","帥氣","文青","慵懶",
+ "想舒適","想嘗試新風格","期待出門",
+ "想要自信","平靜","活力滿滿","隨性","優雅"
+];
+
+function renderMoods() {
+ document.getElementById("moods").innerHTML=
+ moodList.map(m=>
+ `<button class="${mood===m?'selected':''}"
+ onclick="setMood('${m}')">${m}</button>`
+ ).join("");
+}
+
+function setMood(m) {
+ mood=m;
+ renderMoods();
+}
+
+function recommend() {
+ randomOutfit();
+
+ let occasion=document.getElementById("occasion").value;
+ let weather=document.getElementById("weather").value;
+ let style=document.getElementById("style").value;
+
+ let advice=weather==="炎熱"?
+ "建議選擇透氣的衣服。":
+ weather==="寒冷"?
+ "可以搭配保暖外套。":
+ weather==="下雨"?
+ "建議選擇方便活動的鞋款。":
+ "可以依早晚溫差調整穿搭。";
+
+ document.getElementById("recommend-result").innerHTML=`
+ <div class="result">
+ <h2>Today's Outfit ♡</h2>
+ <h3>${mood}・${style}・${occasion}</h3>
+ <p>天氣：${weather}</p>
+ <p>${advice}</p>
+ <button class="primary" onclick="page('design')">
+ 查看穿搭組合 →
+ </button>
+ </div>`;
+}
+
+/* -----------------------------
+   6. 上傳自己的衣服
+----------------------------- */
+
+document.getElementById("upload").addEventListener("change",function(e) {
+ let file=e.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")) {
+   alert("請選擇圖片檔案");
+   return;
+ }
+
+ let reader=new FileReader();
+
+ reader.onload=function(event) {
+   let img=new Image();
+
+   img.onload=function() {
+     let canvas=document.createElement("canvas");
+     let max=600;
+     let scale=Math.min(1,max/Math.max(img.width,img.height));
+
+     canvas.width=Math.round(img.width*scale);
+     canvas.height=Math.round(img.height*scale);
+
+     let ctx=canvas.getContext("2d");
+     ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+     uploadData=canvas.toDataURL("image/jpeg",0.78);
+
+     let preview=document.getElementById("upload-preview");
+     preview.src=uploadData;
+     preview.style.display="inline-block";
+   };
+
+   img.src=event.target.result;
+ };
+
+ reader.readAsDataURL(file);
+});
+
+function addClothing() {
+ let name=document.getElementById("new-name").value.trim();
+ let category=document.getElementById("new-category").value;
+
+ if(!name||!uploadData) {
+   alert("請輸入名稱並上傳衣服照片！");
+   return;
+ }
+
+ customClothes.push({
+   id:"custom-"+Date.now(),
+   name:name,
+   category:category,
+   image:uploadData
+ });
+
+ if(!saveCustom()) {
+   customClothes.pop();
+   return;
+ }
+
+ document.getElementById("new-name").value="";
+ document.getElementById("upload").value="";
+ document.getElementById("upload-preview").style.display="none";
+ uploadData="";
+
+ renderCloset();
+ alert("成功新增衣服 ♡");
+}
+
+function saveCustom() {
+ try {
+   localStorage.setItem("ootdCustom",JSON.stringify(customClothes));
+   return true;
+ } catch(e) {
+   alert("儲存空間不足，請刪除部分衣服或減少照片數量。");
+   return false;
+ }
+}
+
+/* -----------------------------
+   7. 我的衣櫃
+----------------------------- */
+
+function renderCloset() {
+ let all=Object.keys(categories).flatMap(cat=>allItems(cat));
+
+ document.getElementById("closet-items").innerHTML=
+ all.map(item=>{
+   let img=item.image || (
+     "data:image/svg+xml;charset=utf-8,"+
+     encodeURIComponent(
+       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+       ${drawClothing(item)}</svg>`
+     )
+   );
+
+   return `
+   <div class="wardrobe-card">
+     <img src="${img}">
+     <h4>${item.name}</h4>
+     <p>${categories[item.category]}</p>
+     <button onclick="putOn('${item.category}','${item.id}')">
+       穿上模特兒
+     </button>
+     ${item.id.startsWith("custom-")?
+     `<button onclick="deleteClothing('${item.id}')">刪除</button>`:""}
+   </div>`;
+ }).join("");
+}
+
+function putOn(cat,id) {
+ selectedCategory=cat;
+ selected[cat]=id;
+ page("design");
+ renderItems();
+ renderModel();
+}
+
+function deleteClothing(id) {
+ if(!confirm("確定刪除這件衣服嗎？"))return;
+
+ customClothes=customClothes.filter(x=>x.id!==id);
+
+ Object.keys(selected).forEach(cat=>{
+   if(selected[cat]===id)delete selected[cat];
+ });
+
+ saveCustom();
+ renderCloset();
+ renderModel();
+}
+
+/* -----------------------------
+   8. 收藏穿搭
+----------------------------- */
+
+function saveOutfit() {
+ try {
+   let saved=JSON.parse(localStorage.getItem("ootdLooks")||"[]");
+
+   saved.unshift({
+     items:{...selected},
+     date:new Date().toLocaleDateString("zh-TW")
+   });
+
+   localStorage.setItem("ootdLooks",JSON.stringify(saved));
+   alert("穿搭收藏成功 ♡");
+ } catch(e) {
+   alert("儲存失敗，請確認瀏覽器空間。");
+ }
+}
+
+/* -----------------------------
+   9. 下載穿搭效果圖
+----------------------------- */
+
+function downloadOutfit() {
+ const order = ["top","outer","bottom","shoes","bag","accessory"];
+ const chosen = order
+   .map(cat => ({cat, item:allItems(cat).find(x=>x.id===selected[cat])}))
+   .filter(entry => entry.item);
+
+ if (!chosen.length) {
+   alert("請先選擇衣服，再下載穿搭圖！");
+   return;
+ }
+
+ const cellW = 300, cellH = 350, cols = 2;
+ const rows = Math.ceil(chosen.length / cols);
+ const width = cols * cellW, height = rows * cellH + 70;
+ const cells = chosen.map(({cat,item},i) => {
+   const x = (i % cols) * cellW;
+   const y = Math.floor(i / cols) * cellH + 55;
+   const art = item.image
+     ? `<image href="${item.image}" x="${x+25}" y="${y+15}" width="250" height="245" preserveAspectRatio="xMidYMid meet"/>`
+     : `<svg x="${x+25}" y="${y+15}" width="250" height="245" viewBox="0 0 240 240">${drawClothing(item)}</svg>`;
+   return `<rect x="${x+12}" y="${y}" width="276" height="285" rx="18" fill="#fff" stroke="#efd9e2"/>
+     ${art}
+     <text x="${x+150}" y="${y+270}" text-anchor="middle" font-size="15" fill="#604b55">${categories[cat]}｜${item.name}</text>`;
+ }).join("");
+
+ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+   <rect width="100%" height="100%" fill="#fff0f5"/>
+   <text x="${width/2}" y="35" text-anchor="middle" font-size="23" font-style="italic" fill="#8e6579">My OOTD ♡</text>
+   ${cells}
+ </svg>`;
+ const blob = new Blob([svg],{type:"image/svg+xml;charset=utf-8"});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "my-ootd-clothes.svg";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* -----------------------------
+   10. 頁面切換
+----------------------------- */
+
+function page(id,btn) {
+ document.querySelectorAll(".page").forEach(x=>
+   x.classList.remove("active")
+ );
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(x=>
+   x.classList.remove("active")
+ );
+
+ if(btn)btn.classList.add("active");
+
+ if(id==="closet")renderCloset();
+ if(id==="design") {
+   renderCategories();
+   renderItems();
+   renderModel();
+ }
+
+ window.scrollTo(0,0);
+}
+
+/* 初始化 */
+try {
+ customClothes=JSON.parse(localStorage.getItem("ootdCustom")||"[]");
+} catch(e) {
+ customClothes=[];
+}
+
+renderCategories();
+renderItems();
+renderMoods();
+renderModel();
+
+</script>
+</body>
+</html>
